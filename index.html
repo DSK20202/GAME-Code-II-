@@ -305,7 +305,7 @@ function fin(g,score,msg){
 function over(g,score,msg,resume){clearTimeout(cur.tm);cur.stop&&cur.stop();if(S.coins>=30&&!cur.rv0){cur.rv0=1;cur.rv=()=>{S.coins-=30;persist();hdr();resume()};cur.fn=()=>fin(g,score,msg);app.innerHTML=`<div class="end"><div class="t">💥</div><h2>Perdu à ${score} points</h2><p>Tu veux continuer avec 1 vie ?</p><button type="button" class="b yl" style="width:100%" data-rv="1">🪙 30 : continuer</button><br><br><button type="button" class="b" style="width:100%" data-fin="1">Terminer</button></div>`+foot();applyCfg()}else fin(g,score,msg)}
 const hud=()=>{const e=$('#hud');if(!e)return;const av=getAv(),pt=getPet();e.innerHTML=`<div class="hud"><span>${av.e} ${pt.id!=='cp-none'?pt.e:''} ${'❤️'.repeat(Math.max(0,cur.lives))}${'🖤'.repeat(Math.max(0,3-cur.lives))}</span><span>${cur.combo>1?'🔥 combo ×'+(1+Math.floor(cur.combo/3)):''}</span><span>⭐ ${cur.score}</span></div>`};
 
-function binary(g,genFn){const q=g.id==='su'?uni(allItems()):null;let i=0,pool=genFn?null:uni(POOL[g.id]()).slice(0,15);cur={g,lives:3,combo:0,score:0,ok:0};
+function binary(g,genFn){const q=g.id==='su'?uni(allItems()):null;let i=0,pool=(genFn||g.id==='su')?null:uni(POOL[g.id]()).slice(0,15);cur={g,lives:3,combo:0,score:0,ok:0};
 const step=()=>{if(cur.lives<=0)return over(g,cur.score,cur.ok+' bonnes réponses',()=>{cur.lives=1;step()});if(pool&&i>=pool.length)return fin(g,cur.score,cur.ok+' bonnes réponses sur '+pool.length);
 const it=genFn?genFn(i):g.id==='su'?q[i%q.length]:pool[i],T=pool?Math.max(3,g.T-i*.2):Math.max(2.2,g.T-i*.1);cur.lock=0;cur.it=it;
 app.innerHTML=`<div id="hud"></div>${g.id==='br'?`<div class="f" style="text-align:center">Vague ${1+(i/6|0)} · série ${cur.ok}</div>`:''}${it.r?`<div class="rules">${it.r}</div>`:''}<div class="tb"><i id="tb" style="transition:transform ${T}s linear"></i></div><div class="card pp">${it.h}</div><div class="two"><button type="button" class="b ${it.c?it.c[0]:'no'}" data-a="0">${esc(it.L[0])}</button><button type="button" class="b ${it.c?it.c[1]:'ok'}" data-a="1">${esc(it.L[1])}</button></div><div id="fb"></div>`+foot();applyCfg();hud();
@@ -362,7 +362,7 @@ const show=()=>{if(cur.lives<=0)return over(g,cur.score,cur.ok+' bonne(s) répon
 const item=q[idx];cur.lock=0;cur.item=item;cur.opts=shuf([0,1,2]);
 app.innerHTML=`<div id="hud"></div><div class="f">Cas juridique ${idx+1}/${q.length}</div><div class="card pp"><div class="f">⚖️ Droit & éthique numérique</div><h3>${esc(item[0])}</h3></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-jo="${i}">${esc(item[1][i])}</button>`).join('')}<div id="fb"></div>`+foot();applyCfg();hud()};
 cur.jans=i=>{if(cur.lock)return;cur.lock=1;const ok=i===cur.item[2];if(ok){cur.ok++;cur.combo++;cur.score+=35*(1+(cur.combo/3|0))}else{cur.lives--;cur.combo=0}sfx(ok?'ok':'ko');hud();document.querySelectorAll('.b[data-jo]').forEach(b=>b.disabled=true);
-$('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?'Cadre respecté !':'Attention au cadre légal.'}</b> ${esc(item[3])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-jn="1">Cas suivant</button>`};
+$('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?'Cadre respecté !':'Attention au cadre légal.'}</b> ${esc(cur.item[3])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-jn="1">Cas suivant</button>`};
 cur.jnx=()=>{idx++;show()};show()}
 
 const TERM_Q=[
@@ -380,7 +380,7 @@ const show=()=>{if(cur.lives<=0)return over(g,cur.score,cur.ok+' commande(s) val
 const item=q[idx];cur.lock=0;cur.item=item;cur.opts=shuf([0,1,2]);
 app.innerHTML=`<div id="hud"></div><div class="f">Commande ${idx+1}/${q.length}</div><div class="term"><div>$ terminal-trainer --challenge ${idx+1}</div><div>[mode] observation & défense</div><div>> ${esc(item[0])}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left;font-family:ui-monospace,Menlo,monospace" data-to="${i}">${esc(item[1][i])}</button>`).join('')}<div id="fb"></div>`+foot();applyCfg();hud()};
 cur.tans=i=>{if(cur.lock)return;cur.lock=1;const ok=i===cur.item[2];if(ok){cur.ok++;cur.combo++;cur.score+=35*(1+(cur.combo/3|0))}else{cur.lives--;cur.combo=0}sfx(ok?'ok':'ko');hud();document.querySelectorAll('.b[data-to]').forEach(b=>b.disabled=true);
-$('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?'Commande exacte !':'Mauvaise commande.'}</b> ${esc(item[3])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-tn="1">Commande suivante</button>`};
+$('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?'Commande exacte !':'Mauvaise commande.'}</b> ${esc(cur.item[3])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-tn="1">Commande suivante</button>`};
 cur.tnx=()=>{idx++;show()};show()}
 
 const VPN_STAGES=[
@@ -691,3 +691,4 @@ document.addEventListener('keydown',e=>{
 applyTheme();loginView();if(!D.mute)music(true);
 </script></body></html>
  
+
